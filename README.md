@@ -4,7 +4,7 @@ A home lab for practising the job a junior IT support or helpdesk role actually 
 
 Two Windows machines run in VirtualBox on one laptop. One is a domain controller for a made-up company called corp.local, the other is a desk PC joined to that domain. A ticketing desk sits on top, where five tickets were worked end to end.
 
-Built in evening sessions over a month, starting from an empty VirtualBox window. Every command in `docs/` is a command that ran in this lab, with what it is for and why it is done that way.
+Built in evening sessions over a month, starting from an empty VirtualBox window. Every command in this repo ran in this lab, with what it is for and why it is done that way.
 
 ## The lab
 

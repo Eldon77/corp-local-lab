@@ -74,8 +74,32 @@ Get-ADUser eman | Select Name,DistinguishedName,Enabled
 
 The group holds the three rights, and Eman's account is in the Staff OU where those rights inherit. So the grant is in place and the client is not using it, which leaves the account that is presenting the credentials.
 
-**Where this stands.** Two causes were ruled out with evidence: the account was not locked out (`Get-ADUser ahmed` showed it enabled, with a recent password set), and the domain had not been rolled back to a snapshot (Eman still existed, which the older snapshot predates). The remaining cause is the password being mangled as it was typed in the VM console, which is the same keyboard problem that dropped hyphens in [09](09-what-broke.md). The test is still open, and it is listed in the README as the next thing to finish. It is written up here because the process is the useful part: rule out the cheap causes with evidence, and keep the unexplained one narrow.
+**The cause was the typing, not the permission.** Two causes were ruled out with evidence: the account was not locked out (`Get-ADUser ahmed` showed it enabled, with a password last set on 24 December), and the domain had not been rolled back to a snapshot (Eman still existed, which the older snapshot predates). What was left was the password itself arriving mangled from the VM console keyboard, the same fault that dropped hyphens and turned a slash into a backslash in [09](09-what-broke.md). Guest Additions on the client fixed the clipboard, so a password pasted in now arrives exactly as written.
+
+**The reset, done for real.** From CLIENT01, a PowerShell window running as `ahmed` with no admin rights:
+
+```
+runas /user:ahmed@corp.local powershell
+```
+
+Then, in that window, the directory is asked to set the password on the object directly:
+
+```
+$p = ConvertTo-SecureString "<password>" -AsPlainText -Force
+$path = "LDAP://CN=Eman,OU=Staff,DC=corp,DC=local"
+$de = New-Object System.DirectoryServices.DirectoryEntry($path)
+$de.AuthenticationType = [System.DirectoryServices.AuthenticationTypes]::Secure
+$de.Invoke("SetPassword","<password>")
+```
+
+- `$path` is the object's address in the directory: the user, in the OU the delegation is scoped to.
+- `Secure` authentication encrypts the connection, which a password write requires.
+- `Invoke("SetPassword", ...)` is the write the delegated right exists for.
+
+It completed, and the account that ran it is an ordinary member of Helpdesk.
+
+**The proof.** Signing out of CLIENT01 and signing in as `eman@corp.local` with the new password worked. A password set by a helpdesk user who is not a domain administrator let that user in, which is what the delegation in [06](06-delegation.md) claims and what a real desk does every day. Snapshot: `after-eman-reset`.
 
 ## What this stage proves
 
-A real domain member: the client resolves the domain, joined it, and signs users in against accounts that live on the server. The delegation test is the one open thread, with the evidence for each cause already gathered.
+A real domain member: the client resolves the domain, joined it, and signs users in against accounts that live on the server. And the delegation holds end to end: a normal Helpdesk user reset another user's password from the client, and that user then signed in with it.

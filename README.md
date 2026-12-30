@@ -67,7 +67,7 @@ The chain is what makes it a network instead of two computers:
 ## What this proves
 
 - A domain controller built and promoted by hand, with a new forest, and the DNS that makes it findable.
-- Least privilege applied twice: a helpdesk group that can reset passwords and unlock accounts on one OU without being a domain administrator, and a file share with `Everyone` removed.
+- Least privilege applied twice: a helpdesk group that can reset passwords and unlock accounts on one OU without being a domain administrator, proved by resetting another user's password from the client, and a file share with `Everyone` removed.
 - Policy that is set centrally and then checked on the machine that receives it, not just assumed.
 - Ticket discipline: assign, prioritise, internal note, customer reply, correct status. The note is the record.
 - Troubleshooting with evidence: every failure in [09](09-what-broke.md) has a cause that was proved, not guessed.
